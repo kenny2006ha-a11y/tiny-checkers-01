@@ -54,17 +54,18 @@ def ap(b,m):
  b[e]=p
  return b
 def ev(b,s):
- t=0
+ t=0;q=0;n=0
  for i,p in enumerate(b):
   if not p:continue
-  r=i//4;f=(i%4)*2+r%2
+  n+=1;r=i//4;f=(i%4)*2+r%2
   if abs(p)==1:
    v=100+8*(r if p>0 else 7-r)+(4 if 2<=f<=5 else 0)
    if (p>0 and r==0) or (p<0 and r==7):v+=10
   else:
    v=300+6*(min(f,7-f)+min(r,7-r))
+  q+=(100 if abs(p)==1 else 300)*(1 if p*s>0 else -1)
   t+=v if p*s>0 else -v
- return t
+ return t+q*(24-n)//40
 TT={}
 ND=0
 LIM=14000
@@ -80,7 +81,7 @@ def ok(b,m):
 def qs(b,s,a,be):
  m=gen(b,s)
  if not m:return -9999
- if not m[0][1]:return ev(b,s)
+ if not m[0][1]:return ev(b,s)+3*len(m)
  for mv in sorted(m,key=lambda x:ok(b,x),reverse=True):
   v=-qs(ap(b,mv),-s,-be,-a)
   if v>=be:return be
@@ -92,22 +93,24 @@ def ns(b,s,d,a,be,pl):
  if ND>LIM:raise C
  if d<=0:return qs(b,s,a,be)
  k=(tuple(b),s,d)
- e=TT.get(k)
+ e=TT.get(k);tb=None
  if e:
-  v,fl=e
+  v,fl,tb=e
   if fl==0:return v
   if fl==1 and v>=be:return v
   if fl==2 and v<=a:return v
  m=gen(b,s)
  if not m:return -9999+pl
  ao=a;best=-99999;bm=None
- for mv in sorted(m,key=lambda x:ok(b,x),reverse=True):
+ ms=sorted(m,key=lambda x:ok(b,x),reverse=True)
+ if tb in ms:ms.remove(tb);ms.insert(0,tb)
+ for mv in ms:
   v=-ns(ap(b,mv),-s,d-1,-be,-a,pl+1)
   if v>=be:
-   TT[k]=(v,1);KI[(mv[0][0],mv[0][-1])]=KI.get((mv[0][0],mv[0][-1]),0)+1;return v
+   TT[k]=(v,1,mv);KI[(mv[0][0],mv[0][-1])]=KI.get((mv[0][0],mv[0][-1]),0)+1;return v
   if v>best:best=v;bm=mv
   if v>a:a=v
- TT[k]=(best,0 if best>ao else 2)
+ TT[k]=(best,0 if best>ao else 2,bm)
  return best
 def choose(b,s):
  global ND
